@@ -10,12 +10,30 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Roust">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Roust</title>
+<script>
+// Apply theme before first paint to prevent flash
+(function(){
+  try{
+    var t=localStorage.getItem('wf8_theme')||'system';
+    var root=document.documentElement;
+    if(t==='dark'){root.setAttribute('data-theme','dark');}
+    else if(t==='light'){root.setAttribute('data-theme','light');}
+    else{
+      // system: check prefers-color-scheme
+      if(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches){
+        root.setAttribute('data-theme','dark');
+      }
+    }
+  }catch(e){}
+})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+input,button,textarea,select{font-family:inherit;-webkit-appearance:none;border-radius:0;}
+input[type="time"],input[type="date"]{-webkit-appearance:none;background:transparent;}
 
 /* ═══════════════════════════════════
 ROUST BRAND PALETTE
@@ -105,10 +123,10 @@ Navy · Roust Blue · Sky · Silver
 }
 }
 
-html,body{height:100%;width:100%;background:var(–bg);color:var(–text);font-family:‘Inter’,-apple-system,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(–bg);transition:opacity .22s ease,transform .22s ease;}
-.screen.hidden{opacity:0;pointer-events:none;transform:translateX(26px);}
-.screen.up.hidden{transform:translateY(100%);opacity:0;}
+html{height:100%;height:-webkit-fill-available;}body{height:100%;height:-webkit-fill-available;width:100%;background:var(–bg);color:var(–text);font-family:‘Inter’,-apple-system,BlinkMacSystemFont,‘SF Pro Text’,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.screen{position:fixed;top:0;right:0;bottom:0;left:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:var(–bg);-webkit-transition:opacity .22s ease,-webkit-transform .22s ease;transition:opacity .22s ease,transform .22s ease;}
+.screen.hidden{opacity:0;pointer-events:none;-webkit-transform:translateX(26px);transform:translateX(26px);}
+.screen.up.hidden{-webkit-transform:translateY(100%);transform:translateY(100%);opacity:0;}
 
 /* ── NAV ── */
 .nav{flex-shrink:0;padding-top:calc(var(–safe-top)+2px);padding-bottom:11px;padding-left:20px;padding-right:20px;display:flex;align-items:flex-end;justify-content:space-between;background:var(–nav-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(–sep);z-index:10;}
@@ -119,7 +137,7 @@ html,body{height:100%;width:100%;background:var(–bg);color:var(–text);font-f
 .nav-side.right{text-align:right;display:flex;justify-content:flex-end;}
 
 /* ── SCROLL ── */
-.scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(–safe-bot)+20px);}
+.scroll-body{-webkit-flex:1;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(–safe-bot)+20px);}
 .scroll-body::-webkit-scrollbar{display:none;}
 
 /* ── SECTION LABELS ── */
@@ -1956,11 +1974,29 @@ function genMath(t){
 function applyTheme(mode){
   themeMode=mode;
   const root=document.documentElement;
-  if(mode==='dark')root.setAttribute('data-theme','dark');
-  else if(mode==='light')root.setAttribute('data-theme','light');
-  else root.removeAttribute('data-theme');
-  ['system','light','dark'].forEach(m=>{const b=document.getElementById('th-'+m);if(b)b.className='theme-opt'+(m===mode?' on':'');});
-  localStorage.setItem('wf8_theme',mode);
+  if(mode==='dark'){
+    root.setAttribute('data-theme','dark');
+  } else if(mode==='light'){
+    root.setAttribute('data-theme','light');
+  } else {
+    // Auto: follow system preference
+    const prefersDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;
+    if(prefersDark)root.setAttribute('data-theme','dark');
+    else root.removeAttribute('data-theme');
+  }
+  ['system','light','dark'].forEach(m=>{
+    const b=document.getElementById('th-'+m);
+    if(b)b.className='theme-opt'+(m===mode?' on':'');
+  });
+}
+// Listen for OS theme changes when in Auto mode
+if(window.matchMedia){
+  window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{
+    if(themeMode==='system'){
+      document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');
+      if(!e.matches)document.documentElement.removeAttribute('data-theme');
+    }
+  });
 }
 
 // ════════════════════════════════════════
@@ -2002,6 +2038,7 @@ function loadData(){
   // recalculate saved commute on load
   if(homeLat&&workLat)calcCommuteTime();
   themeMode=localStorage.getItem('wf8_theme')||'system';
+  // Theme is pre-applied by inline head script; sync CSS vars here
 }
 
 // ════════════════════════════════════════
@@ -3096,7 +3133,7 @@ function refreshWeatherTab(){loadWeatherTab();}
 // ════════════════════════════════════════
 //  SETTINGS
 // ════════════════════════════════════════
-function setTheme(mode){applyTheme(mode);persist();}
+function setTheme(mode){applyTheme(mode);localStorage.setItem('wf8_theme',mode);persist();}
 
 // ── PREMIUM ──
 function togPremium(){

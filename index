@@ -4,6 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Roust — The alarm clock that makes sure you wake up.">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Roust">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Roust</title>
@@ -164,28 +170,37 @@ color:var(–text);
 /* ════════════════════
 HOME — SEGMENT CLOCK
 ════════════════════ */
-.home-hero{padding:20px 20px 16px;display:flex;flex-direction:column;align-items:center;gap:0;}
+.home-hero{
+padding:24px 20px 18px;
+display:flex;flex-direction:column;align-items:center;gap:0;
+/* in dark mode this gives a premium deep-navy feel */
+background:var(–card);
+margin:12px 16px 0;
+border-radius:20px;
+box-shadow:var(–shadow);
+border:1px solid var(–sep);
+}
 .home-clock-outer{display:flex;justify-content:center;align-items:flex-end;gap:0;}
 .home-clock-block{display:flex;flex-direction:column;align-items:center;}
 
 /* 7-segment display */
 .seg-clock{
-display:flex;align-items:center;gap:6px;
-padding:14px 20px 10px;
-/* subtle card lift */
+display:flex;align-items:center;gap:8px;
+padding:20px 24px 16px;
 background:var(–card);
-border-radius:16px;
-box-shadow:var(–shadow),inset 0 1px 0 rgba(255,255,255,.6);
+border-radius:20px;
+box-shadow:var(–shadow-lg),inset 0 1px 0 rgba(255,255,255,.5);
+border:1px solid var(–border);
 }
-.seg-digit{display:flex;flex-direction:column;align-items:center;gap:2px;width:34px;}
+.seg-digit{display:flex;flex-direction:column;align-items:center;gap:3px;width:48px;}
 .seg-colon{
-display:flex;flex-direction:column;justify-content:center;gap:8px;
-padding:0 2px;height:60px;margin-bottom:4px;
+display:flex;flex-direction:column;justify-content:center;gap:12px;
+padding:0 2px;height:80px;margin-bottom:6px;
 }
-.seg-dot{width:5px;height:5px;border-radius:50%;background:var(–seg-on);}
+.seg-dot{width:7px;height:7px;border-radius:50%;background:var(–seg-on);}
 /* the 7 segments: top, top-left, top-right, middle, bot-left, bot-right, bottom */
-.seg-h{height:5px;border-radius:3px;}
-.seg-v{width:5px;border-radius:3px;height:24px;}
+.seg-h{height:7px;border-radius:4px;}
+.seg-v{width:7px;border-radius:4px;height:34px;}
 .seg-row{display:flex;justify-content:space-between;width:100%;}
 .seg-mid{display:flex;justify-content:center;width:100%;margin:1px 0;}
 .seg-on-h{background:var(–seg-on);}
@@ -632,16 +647,13 @@ box-shadow:0 4px 20px rgba(37,99,235,.35);
 .premium-toggle-lbl{font-size:12px;font-weight:600;color:rgba(255,255,255,.8);}
 
 .premium-tag{
-display:inline-flex;align-items:center;gap:3px;
+display:inline-flex;align-items:center;justify-content:center;
 background:linear-gradient(135deg,#f59e0b,#fbbf24);
-color:#78350f;border-radius:5px;
-font-size:9px;font-weight:800;padding:2px 5px;
-letter-spacing:.5px;text-transform:uppercase;
-flex-shrink:0;
+border-radius:5px;padding:3px 5px;flex-shrink:0;
 }
-.premium-tag svg{width:9px;height:9px;stroke:#78350f;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.premium-tag svg{width:11px;height:11px;stroke:#78350f;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 
-.locked{opacity:.42;pointer-events:none;user-select:none;}
+.locked{opacity:.35;pointer-events:none;user-select:none;filter:grayscale(.5);cursor:default !important;}
 .locked-overlay{
 position:relative;
 }
@@ -909,9 +921,9 @@ font-weight:500;text-align:center;margin-top:4px;
 <div class="sec-lbl">How to set the alarm</div>
 <div class="type-toggle">
   <button class="type-opt on" id="modeWake" onclick="setEditMode('wake')">Set Wake Time</button>
-  <button class="type-opt" id="modeSmart" onclick="isPremium?setEditMode('smart'):showPremiumNudge()" style="display:flex;align-items:center;justify-content:center;gap:5px;">
+  <button class="type-opt locked" id="modeSmart" onclick="setEditMode('smart')" style="display:flex;align-items:center;justify-content:center;gap:5px;">
     Smart Wake
-    <span class="premium-tag" id="smartWakeTag"><svg><use href="#ico-crown"/></svg>PRO</span>
+    <span class="premium-tag" id="smartWakeTag"><svg><use href="#ico-crown"/></svg></span>
   </button>
 </div>
 
@@ -963,7 +975,16 @@ font-weight:500;text-align:center;margin-top:4px;
       <svg class="ic ic-sm" style="stroke:var(--text3);margin-left:2px;"><use href="#ico-chevron"/></svg>
     </div>
   </div>
-  <div style="padding:4px 20px 0;font-size:11px;color:var(--text3);">Includes a 10-minute buffer.</div>
+  <div class="sec-lbl">Buffer time</div>
+  <div class="cg">
+    <div class="cr pick-row" onclick="openPicker('buffer','Buffer Time','min',0,60)">
+      <svg class="ic ic-sm" style="stroke:var(--text2);"><use href="#ico-alert"/></svg>
+      <div class="cr-lbl">Extra cushion</div>
+      <div class="cr-val" id="bufferVal">10 min</div>
+      <svg class="ic ic-sm" style="stroke:var(--text3);margin-left:2px;"><use href="#ico-chevron"/></svg>
+    </div>
+  </div>
+  <div style="padding:4px 20px 0;font-size:11px;color:var(--text3);">Added on top of commute + get-ready time.</div>
 
   <!-- Calculated result -->
   <div id="smartResult" style="display:none;">
@@ -982,9 +1003,9 @@ font-weight:500;text-align:center;margin-top:4px;
 <div class="sec-lbl">Alarm Type</div>
 <div class="type-toggle">
   <button class="type-opt on" id="typeStd" onclick="setAlarmType('standard')">Standard</button>
-  <button class="type-opt" id="typeEvt" onclick="isPremium?setAlarmType('event'):showPremiumNudge()" style="display:flex;align-items:center;justify-content:center;gap:5px;">
+  <button class="type-opt locked" id="typeEvt" onclick="setAlarmType('event')" style="display:flex;align-items:center;justify-content:center;gap:5px;">
     Event
-    <span class="premium-tag" id="eventTag"><svg><use href="#ico-crown"/></svg>PRO</span>
+    <span class="premium-tag" id="eventTag"><svg><use href="#ico-crown"/></svg></span>
   </button>
 </div>
 
@@ -1902,7 +1923,7 @@ let themeMode='system'; // 'system'|'light'|'dark'
 let editId=null,editDiff='medium',editChQueue=[],editDays=new Set(),editSound='buzz';
 let editType='standard',editEventDate='',editEventColor='#2563eb';
 let editMode='wake'; // 'wake' = standard set-wake-time | 'smart' = calculate from arrival
-let editSmartDest='work',editSmartDestCustom='',editSmartArrival='09:00',editSmartReady=30;
+let editSmartDest='work',editSmartDestCustom='',editSmartArrival='09:00',editSmartReady=30,editSmartBuffer=10;
 let editSmartDestLat=null,editSmartDestLon=null,editSmartCommuteMin=null;
 let firedId=null,chQueue=[],chIdx=0,alarmLoopId=null;
 let cntTotal=0,cntLeft=0,cntId=null,isSolving=false;
@@ -2410,13 +2431,15 @@ function sndIcon(id){// map sound to closest icon
   return m[id]||'ico-bell';
 }
 function renderSoundList(){
-  document.getElementById('soundList').innerHTML=SOUNDS.map(s=>`
-    <div class="snd-row${editSound===s.id?' sel':''}" onclick="selSound('${s.id}')">
+  document.getElementById('soundList').innerHTML=SOUNDS.map((s,i)=>{
+    const locked=i>=3&&!isPremium;
+    return`<div class="snd-row${editSound===s.id?' sel':''}${locked?' locked':''}" onclick="${locked?'showPremiumNudge()':"selSound('"+s.id+"')"}">
       <svg class="snd-ic"><use href="#${sndIcon(s.id)}"/></svg>
       <div class="snd-info"><div class="snd-name">${s.name}</div><div class="snd-desc">${s.desc}</div></div>
-      <button class="prev-btn" onclick="prevSnd('${s.id}',event)">Play</button>
-      <svg class="snd-check"><use href="#ico-check"/></svg>
-    </div>`).join('');
+      ${locked?`<span class="premium-tag" style="margin-left:auto;margin-right:6px;"><svg><use href="#ico-crown"/></svg></span>`:`<button class="prev-btn" onclick="prevSnd('${s.id}',event)">Play</button>`}
+      <svg class="snd-check"${locked?' style="display:none"':''}><use href="#ico-check"/></svg>
+    </div>`;
+  }).join('');
 }
 function selSound(id){editSound=id;renderSoundList();updatePremiumUI();}
 
@@ -2424,13 +2447,26 @@ function selSound(id){editSound=id;renderSoundList();updatePremiumUI();}
 //  CHALLENGE BUILDER
 // ════════════════════════════════════════
 function icSvg(id,size=''){return`<svg class="ch-add-ic${size}"${size?' style="width:20px;height:20px;"':''}><use href="#${id}"/></svg>`;}
+const PREMIUM_CH_IDS=['shake','steps','tilt'];
 function renderChBuilder(){
   const maxed=editChQueue.length>=CH_MAX;
   document.getElementById('chQueue').innerHTML=!editChQueue.length
     ?`<div class="ch-q-empty">Add at least one challenge below.</div>`
     :editChQueue.map((id,i)=>{const d=CH_DEFS.find(c=>c.id===id)||{ico:'ico-zap',name:id};return`<div class="ch-q-row"><div class="ch-num">${i+1}</div><svg class="ch-ic"><use href="#${d.ico}"/></svg><div class="ch-row-name">${d.name}</div><button class="ch-rm" onclick="removeCh(${i})">Remove</button></div>`;}).join('');
   document.getElementById('chHint').textContent=maxed?`Maximum ${CH_MAX} challenges`:`${editChQueue.length} of ${CH_MAX}`;
-  document.getElementById('chAddGrid').innerHTML=CH_DEFS.map(d=>{const n=editChQueue.filter(id=>id===d.id).length;return`<button class="ch-add${maxed?' mx':''}" onclick="addCh('${d.id}')"><svg class="ch-add-ic"><use href="#${d.ico}"/></svg><div class="ch-add-info"><div class="ch-add-name">${d.name}</div><div class="ch-add-sub">${n?`Added ${n}×`:d.desc}</div></div><div class="ch-plus">+</div></button>`;}).join('');
+  document.getElementById('chAddGrid').innerHTML=CH_DEFS.map(d=>{
+    const n=editChQueue.filter(id=>id===d.id).length;
+    const isPro=PREMIUM_CH_IDS.includes(d.id);
+    const locked=isPro&&!isPremium;
+    return`<button class="ch-add${maxed&&!locked?' mx':''}${locked?' locked':''}" onclick="${locked?'':'addCh(\''+d.id+'\')'}">
+      <svg class="ch-add-ic"><use href="#${d.ico}"/></svg>
+      <div class="ch-add-info">
+        <div class="ch-add-name" style="display:flex;align-items:center;gap:5px;">${d.name}${locked?`<span class="premium-tag"><svg><use href="#ico-crown"/></svg></span>`:''}</div>
+        <div class="ch-add-sub">${n&&!locked?`Added ${n}×`:locked?'Upgrade to Pro':d.desc}</div>
+      </div>
+      <div class="ch-plus">${locked?'':'+'}</div>
+    </button>`;
+  }).join('');
 }
 function addCh(id){if(editChQueue.length>=CH_MAX)return;editChQueue.push(id);renderChBuilder();}
 function removeCh(i){editChQueue.splice(i,1);renderChBuilder();}
@@ -2442,7 +2478,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function openAdd(type='standard'){
   editId=null;editDiff='medium';editChQueue=['math'];editDays=new Set();editSound='buzz';
   editType=type;editEventDate='';editEventColor='#2563eb';
-  editMode='wake';editSmartDest='work';editSmartArrival='09:00';editSmartReady=30;
+  editMode='wake';editSmartDest='work';editSmartArrival='09:00';editSmartReady=30;editSmartBuffer=10;
   editSmartDestLat=null;editSmartDestLon=null;editSmartCommuteMin=null;
   document.getElementById('editTitle').textContent=type==='event'?'New Event':'New Alarm';
   document.getElementById('editTime').value='07:00';
@@ -2461,7 +2497,7 @@ function openEdit(id){
   editEventDate=a.eventDate||'';
   editEventColor=a.eventColor||'#2563eb';
   // Smart wake is always shown as 'wake' when editing existing alarm
-  editMode='wake';editSmartDest='work';editSmartArrival='09:00';editSmartReady=30;
+  editMode='wake';editSmartDest='work';editSmartArrival='09:00';editSmartReady=30;editSmartBuffer=10;
   editSmartDestLat=null;editSmartDestLon=null;editSmartCommuteMin=null;
   document.getElementById('editTitle').textContent=editType==='event'?'Edit Event':'Edit Alarm';
   document.getElementById('editTime').value=a.time;
@@ -2565,7 +2601,7 @@ async function calcSmartWake(){
 }
 
 function updateSmartResult(arrH,arrM,commuteM,readyM,commuteLabel){
-  const buffer=10;
+  const buffer=editSmartBuffer;
   const totalBack=commuteM+readyM+buffer;
   // subtract from arrival
   let wakeM=(arrH*60+arrM)-totalBack;
@@ -2624,6 +2660,8 @@ function renderEditUI(){
   setSmartDest(editSmartDest);
   const readyValEl=document.getElementById('readyVal');
   if(readyValEl)readyValEl.textContent=`${editSmartReady} min`;
+  const bufferValEl=document.getElementById('bufferVal');
+  if(bufferValEl)bufferValEl.textContent=`${editSmartBuffer} min`;
   const saEl=document.getElementById('smartArrival');
   if(saEl)saEl.value=editSmartArrival;
   // type toggle
@@ -3086,54 +3124,22 @@ function updatePremiumUI(){
   const evTag=document.getElementById('eventTag');
 
   if(isPremium){
-    // Unlock — restore click handlers visually
-    if(sm)sm.style.opacity='';
-    if(et)et.style.opacity='';
+    if(sm){sm.classList.remove('locked');sm.style.opacity='';}
+    if(et){et.classList.remove('locked');et.style.opacity='';}
     if(swTag)swTag.style.display='none';
     if(evTag)evTag.style.display='none';
   } else {
-    // Lock — show crown tags
+    if(sm)sm.classList.add('locked');
+    if(et)et.classList.add('locked');
     if(swTag)swTag.style.display='';
     if(evTag)evTag.style.display='';
-    // If currently in smart/event mode, revert
     if(editMode==='smart'){setEditMode('wake');}
     if(editType==='event'){setAlarmType('standard');}
   }
 
-  // Lock sensor challenge add buttons
-  const PREMIUM_CH=['shake','steps','tilt'];
-  document.querySelectorAll('.ch-add').forEach(btn=>{
-    const onclick=btn.getAttribute('onclick')||'';
-    const match=onclick.match(/addCh\('(\w+)'\)/);
-    if(match&&PREMIUM_CH.includes(match[1])){
-      btn.classList.toggle('locked',!isPremium);
-      // show/hide crown
-      let crown=btn.querySelector('.ch-pro-crown');
-      if(!crown&&!isPremium){
-        crown=document.createElement('span');
-        crown.className='premium-tag ch-pro-crown';
-        crown.innerHTML='<svg><use href="#ico-crown"/></svg>PRO';
-        btn.appendChild(crown);
-      } else if(crown&&isPremium){
-        crown.remove();
-      }
-    }
-  });
+  // Sounds and challenges re-render via renderSoundList()/renderChBuilder() which handle locking
 
-  // Lock sounds beyond first 3
-  document.querySelectorAll('.snd-row').forEach((row,i)=>{
-    if(i>=3){
-      row.classList.toggle('locked',!isPremium);
-      let crown=row.querySelector('.snd-pro-crown');
-      if(!crown&&!isPremium){
-        crown=document.createElement('span');
-        crown.className='premium-tag snd-pro-crown';
-        crown.style.marginLeft='auto';
-        crown.innerHTML='<svg><use href="#ico-crown"/></svg>PRO';
-        row.appendChild(crown);
-      } else if(crown&&isPremium){crown.remove();}
-    }
-  });
+
 }
 
 // Live preview in settings — updates on every tick
@@ -3430,13 +3436,13 @@ let pickerUnit='';
 let pickerMin=1, pickerMax=300;
 let pickerValue=30;
 
-const PICKER_STEP={easy:5,medium:5,hard:5,brutal:5,ready:5};
+const PICKER_STEP={easy:5,medium:5,hard:5,brutal:5,ready:5,buffer:5};
 
 function openPicker(key,title,unit,min,max){
   pickerKey=key; pickerUnit=unit; pickerMin=min; pickerMax=max;
 
   // get current value
-  const map={easy:timerSecs.easy,medium:timerSecs.medium,hard:timerSecs.hard,brutal:timerSecs.brutal,ready:editSmartReady};
+  const map={easy:timerSecs.easy,medium:timerSecs.medium,hard:timerSecs.hard,brutal:timerSecs.brutal,ready:editSmartReady,buffer:editSmartBuffer};
   pickerValue=map[key]||min;
 
   document.getElementById('pickerTitle').textContent=title;
@@ -3511,6 +3517,11 @@ function confirmPicker(){
   if(pickerKey==='ready'){
     editSmartReady=pickerValue;
     const el=document.getElementById('readyVal');
+    if(el)el.textContent=`${pickerValue} min`;
+    calcSmartWake();
+  } else if(pickerKey==='buffer'){
+    editSmartBuffer=pickerValue;
+    const el=document.getElementById('bufferVal');
     if(el)el.textContent=`${pickerValue} min`;
     calcSmartWake();
   } else {
